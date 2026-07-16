@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For You 🤍</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --nude: #f5e6d3;
+            --beige: #e8d7c3;
+            --blush: #f0d9d1;
+            --cream: #faf8f3;
+            --brown: #c9a876;
+            --light-brown: #d4a574;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Playfair Display', serif;
+            background: linear-gradient(135deg, var(--cream) 0%, var(--blush) 50%, var(--nude) 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: #4a3728;
+        }
+
+        /* FLOATING HEARTS */
+        .heart {
+            position: fixed;
+            font-size: 1.5rem;
+            opacity: 0.6;
+            pointer-events: none;
+            animation: float 6s infinite ease-in;
+            z-index: 1;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) translateX(0) rotate(0deg);
+                opacity: 0.8;
+            }
+            50% {
+                opacity: 0.6;
+            }
+            100% {
+                transform: translateY(-100vh) translateX(100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* CONFETTI */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            pointer-events: none;
+            z-index: 10000;
+        }
+
+        @keyframes confetti-fall {
+            0% {
+                opacity: 1;
+                transform: translateY(0) translateX(0) rotate(0deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(100vh) translateX(200px) rotate(720deg);
+            }
+        }
+
+        /* MAIN SECTIONS */
+        .section {
+            position: absolute;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+            z-index: 10;
+        }
+
+        .section.active {
+            opacity: 1;
+            position: relative;
+            z-index: 20;
+        }
+
+        .section.hidden {
+            display: none;
+        }
+
+        /* OPENING SCREEN */
+        .opening-screen {
+            flex-direction: column;
+            text-align: center;
+            gap: 2rem;
+            padding: 2rem;
+        }
+
+        .opening-text {
+            font-size: clamp(2rem, 8vw, 4rem);
+            font-weight: 300;
+            letter-spacing: 2px;
+            color: var(--brown);
+            text-shadow: 2px 2px 4px rgba(255, 255, 255, 0.5);
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .animated-text {
+            font-size: clamp(1rem, 4vw, 1.8rem);
+            color: var(--light-brown);
+            font-weight: 300;
+            line-height: 1.8;
+            min-height: 150px;
+            animation: fadeInUp 1.5s ease-out 0.5s both;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .surprise-btn {
+            padding: 1rem 3rem;
+            font-size: 1.2rem;
+            background: linear-gradient(135deg, var(--brown), var(--light-brown));
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(201, 168, 118, 0.3);
+            animation: fadeInUp 2s ease-out 1.2s both;
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+
+        .surprise-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(201, 168, 118, 0.5);
+        }
+
+        .surprise-btn:active {
+            transform: translateY(-2px);
+        }
+
+        /* REASONS SECTION */
+        .reasons-section {
+            flex-direction: column;
+            gap: 2rem;
+            padding: 2rem;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-size: clamp(1.8rem, 6vw, 2.5rem);
+            color: var(--brown);
+            text-align: center;
+            font-weight: 300;
+            letter-spacing: 1px;
+            margin-bottom: 1rem;
+        }
+
+        .reasons-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .reason-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(201, 168, 118, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            transition: all 0.4s ease;
+            animation: slideInUp 0.6s ease-out forwards;
+            opacity: 0;
+        }
+
+        .reason-card:nth-child(1) { animation-delay: 0.1s; }
+        .reason-card:nth-child(2) { animation-delay: 0.2s; }
+        .reason-card:nth-child(3) { animation-delay: 0.3s; }
+        .reason-card:nth-child(4) { animation-delay: 0.4s; }
+        .reason-card:nth-child(5) { animation-delay: 0.5s; }
+        .reason-card:nth-child(6) { animation-delay: 0.6s; }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .reason-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 50px rgba(201, 168, 118, 0.25);
+            background: rgba(240, 217, 209, 0.5);
+        }
+
+        .reason-emoji {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .reason-text {
+            font-size: 1rem;
+            color: #4a3728;
+            line-height: 1.6;
+            font-weight: 300;
+        }
+
+        /* DATE IDEAS SECTION */
+        .dates-section {
+            flex-direction: column;
+            gap: 2rem;
+            padding: 2rem;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .dates-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .date-card {
+            background: linear-gradient(135deg, rgba(250, 248, 243, 0.9) 0%, rgba(240, 217, 209, 0.7) 100%);
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(201, 168, 118, 0.15);
+            border: 1px solid rgba(232, 215, 195, 0.5);
+            transition: all 0.4s ease;
+            animation: slideInUp 0.6s ease-out forwards;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .date-card:nth-child(1) { animation-delay: 0.1s; }
+        .date-card:nth-child(2) { animation-delay: 0.2s; }
+        .date-card:nth-child(3) { animation-delay: 0.3s; }
+        .date-card:nth-child(4) { animation-delay: 0.4s; }
+
+        .date-card:hover {
+            transform: translateY(-15px) scale(1.05);
+            box-shadow: 0 25px 60px rgba(201, 168, 118, 0.35);
+            background: linear-gradient(135deg, rgba(250, 248, 243, 1) 0%, rgba(245, 230, 211, 0.9) 100%);
+        }
+
+        .date-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .date-title {
+            font-size: 1.3rem;
+            color: var(--brown);
+            margin-bottom: 0.8rem;
+            font-weight: 400;
+        }
+
+        .date-description {
+            font-size: 0.95rem;
+            color: #5a4638;
+            line-height: 1.6;
+            font-weight: 300;
+        }
+
+        /* PRESS ME SECTION */
+        .press-section {
+            flex-direction: column;
+            gap: 3rem;
+            padding: 2rem;
+            text-align: center;
+            min-height: 100vh;
+            justify-content: center;
+        }
+
+        .press-question {
+            font-size: clamp(1.5rem, 5vw, 2.5rem);
+            color: var(--brown);
+            margin-bottom: 2rem;
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+
+        .button-container {
+            display: flex;
+            gap: 2rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            position: relative;
+            min-height: 80px;
+        }
+
+        .yes-btn {
+            padding: 1rem 3rem;
+            font-size: 1.2rem;
+            background: linear-gradient(135deg, var(--brown), var(--light-brown));
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 10px 30px rgba(201, 168, 118, 0.3);
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+
+        .yes-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 15px 40px rgba(201, 168, 118, 0.5);
+        }
+
+        .no-btn {
+            padding: 1rem 3rem;
+            font-size: 1.2rem;
+            background: linear-gradient(135deg, #d4a574, #c9a876);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: absolute;
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+
+        .no-btn:hover {
+            transform: translate(100px, -50px);
+        }
+
+        /* SUCCESS MESSAGE */
+        .success-message {
+            font-size: clamp(1.5rem, 5vw, 2.5rem);
+            color: var(--brown);
+            font-weight: 300;
+            letter-spacing: 1px;
+            animation: fadeInUp 0.8s ease-out;
+            margin-top: 3rem;
+        }
+
+        /* NAV BUTTONS */
+        .nav-button {
+            position: fixed;
+            bottom: 2rem;
+            z-index: 100;
+            padding: 0.8rem 1.5rem;
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid var(--brown);
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            color: var(--brown);
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .prev-btn {
+            left: 2rem;
+        }
+
+        .next-btn {
+            right: 2rem;
+        }
+
+        .nav-button:hover {
+            background: var(--brown);
+            color: white;
+            transform: translateY(-3px);
+        }
+
+        .nav-button:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .button-container {
+                gap: 1rem;
+            }
+
+            .surprise-btn {
+                padding: 0.8rem 2rem;
+                font-size: 1rem;
+            }
+
+            .yes-btn, .no-btn {
+                padding: 0.8rem 2rem;
+                font-size: 1rem;
+            }
+
+            .nav-button {
+                padding: 0.7rem 1.2rem;
+                font-size: 0.85rem;
+                bottom: 1rem;
+            }
+
+            .prev-btn {
+                left: 1rem;
+            }
+
+            .next-btn {
+                right: 1rem;
+            }
+        }
+
+        /* HEART EXPLOSION */
+        @keyframes heartExplode {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--tx), var(--ty)) scale(0);
+                opacity: 0;
+            }
+        }
+
+        .exploding-heart {
+            position: fixed;
+            font-size: 3rem;
+            pointer-events: none;
+            z-index: 5000;
+            animation: heartExplode 1.5s ease-out forwards;
+        }
+
+        /* GLOW EFFECT */
+        .glow {
+            filter: drop-shadow(0 0 10px rgba(201, 168, 118, 0.5));
+        }
+
+        /* SCROLL INDICATOR */
+        .scroll-indicator {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            color: var(--brown);
+            font-size: 0.9rem;
+            animation: bounce 2s infinite;
+            z-index: 50;
+        }
+
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateX(-50%) translateY(0);
+            }
+            50% {
+                transform: translateX(-50%) translateY(10px);
+            }
+        }
+
+        .section:not(.opening-screen) .scroll-indicator {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- OPENING SCREEN -->
+    <div class="section opening-screen active">
+        <h1 class="opening-text">Hi Abike 🤍</h1>
+        <div class="animated-text" id="animatedText"></div>
+        <button class="surprise-btn" onclick="goToSection(1)">Things we did together🌷</button>
+        <div class="scroll-indicator">↓ Scroll Down</div>
+    </div>
+
+    <!-- REASONS SECTION -->
+    <div class="section reasons-section hidden">
+        <h2 class="section-title">sorry this came late 🙏</h2>
+        <div class="reasons-container" id="reasonsContainer"></div>
+    </div>
+
+    <!-- DATE IDEAS SECTION -->
+    <div class="section dates-section hidden">
+        <h2 class="section-title">Things we can still do as friends ✨</h2>
+        <div class="dates-container" id="datesContainer"></div>
+    </div>
+
+    <!-- PRESS ME SECTION -->
+    <div class="section press-section hidden">
+        <h2 class="section-title">One Last Thing 🥹</h2>
+        <p class="press-question">Will you be my Girl-friend? 💕</p>
+        <div class="button-container">
+            <button class="yes-btn" onclick="handleYes()">YES ❤️</button>
+            <button class="no-btn" onclick="handleNo(event)">NO</button>
+        </div>
+        <div id="successMessage"></div>
+    </div>
+
+    <!-- NAVIGATION -->
+    <button class="nav-button prev-btn" id="prevBtn" onclick="previousSection()" style="display:none;">← Back</button>
+    <button class="nav-button next-btn" id="nextBtn" onclick="nextSection()" style="display:none;">Next →</button>
+
+    <script>
+        const reasonsText = [
+            { emoji: "✨", text: "you once cooked me a meal i love " },
+            { emoji: "🌧️", text: "we both got drained while strolling around campus" },
+            { emoji: "💉", text: "Days you watch me sick and weak" },
+            { emoji: "🎨", text: "The day you painted your perspective in a way" },
+            { emoji: "💕", text: "The day you said Yes" },
+            { emoji: "💔", text: "The day we took a break " }
+        ];
+
+        const datesText = [
+            { emoji: "🌅", title: "Sunrise Picnic", description: "Watch the sunrise together with your favorite breakfast and hot coffee" },
+            { emoji: "🎬", title: "Movie Night In", description: "Cozy night with your favorite films, blankets, and snacks" },
+            { emoji: "🌙", title: "Stargazing", description: "Lay under the stars and talk about our dreams and wishes" },
+            { emoji: "🍽️", title: "Dinner Cooking", description: "Cook together and create a beautiful meal with wine and candles" }
+        ];
+
+        let currentSection = 0;
+        const totalSections = 4;
+        let noButtonScale = 1;
+
+        // ANIMATED TEXT
+        const animatedTexts = [
+            "Thanks for spending a week with me ",
+        ];
+
+        async function typeAnimatedText() {
+            const element = document.getElementById('animatedText');
+            for (const line of animatedTexts) {
+                await typeText(element, line, 50);
+            }
+        }
+
+        function typeText(element, text, speed) {
+            return new Promise(resolve => {
+                let index = 0;
+                const interval = setInterval(() => {
+                    if (index < text.length) {
+                        element.textContent += text[index];
+                        index++;
+                    } else {
+                        clearInterval(interval);
+                        setTimeout(resolve, 800);
+                    }
+                }, speed);
+            });
+        }
+
+        // FLOATING HEARTS
+        function createFloatingHeart() {
+            const heart = document.createElement('div');
+            heart.className = 'heart';
+            heart.textContent = '🤍';
+            heart.style.left = Math.random() * window.innerWidth + 'px';
+            heart.style.animationDuration = (5 + Math.random() * 3) + 's';
+            document.body.appendChild(heart);
+
+            setTimeout(() => heart.remove(), 8000);
+        }
+
+        // CREATE HEARTS CONTINUOUSLY
+        function startHearts() {
+            setInterval(createFloatingHeart, 300);
+        }
+
+        // POPULATE REASONS
+        function populateReasons() {
+            const container = document.getElementById('reasonsContainer');
+            container.innerHTML = reasonsText.map(reason => `
+                <div class="reason-card">
+                    <span class="reason-emoji">${reason.emoji}</span>
+                    <p class="reason-text">${reason.text}</p>
+                </div>
+            `).join('');
+        }
+
+        // POPULATE DATES
+        function populateDates() {
+            const container = document.getElementById('datesContainer');
+            container.innerHTML = datesText.map(date => `
+                <div class="date-card">
+                    <span class="date-icon">${date.emoji}</span>
+                    <h3 class="date-title">${date.title}</h3>
+                    <p class="date-description">${date.description}</p>
+                </div>
+            `).join('');
+        }
+
+        // NAVIGATE TO SECTION
+        function goToSection(index) {
+            const sections = document.querySelectorAll('.section');
+            sections.forEach((section, i) => {
+                if (i === index) {
+                    section.classList.remove('hidden');
+                    section.classList.add('active');
+                } else {
+                    section.classList.remove('active');
+                    setTimeout(() => section.classList.add('hidden'), 1000);
+                }
+            });
+            currentSection = index;
+            updateNavButtons();
+        }
+
+        function nextSection() {
+            if (currentSection < totalSections - 1) {
+                goToSection(currentSection + 1);
+            }
+        }
+
+        function previousSection() {
+            if (currentSection > 0) {
+                goToSection(currentSection - 1);
+            }
+        }
+
+        function updateNavButtons() {
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+
+            if (currentSection === 0) {
+                prevBtn.style.display = 'none';
+                nextBtn.style.display = 'none';
+            } else if (currentSection === totalSections - 1) {
+                prevBtn.style.display = 'inline-block';
+                nextBtn.style.display = 'none';
+            } else {
+                prevBtn.style.display = 'inline-block';
+                nextBtn.style.display = 'inline-block';
+            }
+        }
+
+        // NO BUTTON ESCAPE
+        function handleNo(event) {
+            const noBtn = event.target;
+            const randomX = Math.random() * 300 - 150;
+            const randomY = Math.random() * 300 - 150;
+            noBtn.style.transform = `translate(calc(-50% + ${randomX}px), calc(-50% + ${randomY}px)) scale(${0.8 - noButtonScale * 0.05})`;
+            noButtonScale += 0.2;
+
+            if (noButtonScale > 3) {
+                noBtn.textContent = "Just say YES 😊";
+            }
+        }
+
+        // HEART EXPLOSION
+        function createHeartExplosion(x, y) {
+            for (let i = 0; i < 20; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'exploding-heart';
+                heart.textContent = '❤️';
+                heart.style.left = x + 'px';
+                heart.style.top = y + 'px';
+
+                const angle = (i / 20) * Math.PI * 2;
+                const distance = 200 + Math.random() * 100;
+                const tx = Math.cos(angle) * distance;
+                const ty = Math.sin(angle) * distance;
+
+                heart.style.setProperty('--tx', tx + 'px');
+                heart.style.setProperty('--ty', ty + 'px');
+
+                document.body.appendChild(heart);
+                setTimeout(() => heart.remove(), 1500);
+            }
+        }
+
+        // CONFETTI
+        function createConfetti() {
+            const colors = ['#c9a876', '#f0d9d1', '#f5e6d3', '#e8d7c3'];
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * window.innerWidth + 'px';
+                confetti.style.top = '-10px';
+                confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animation = `confetti-fall ${2 + Math.random() * 1}s ease-in forwards`;
+
+                document.body.appendChild(confetti);
+                setTimeout(() => confetti.remove(), 3000);
+            }
+        }
+
+        // YES BUTTON HANDLER
+        async function handleYes() {
+            const yesBtn = document.querySelector('.yes-btn');
+            const noBtn = document.querySelector('.no-btn');
+            const buttonContainer = document.querySelector('.button-container');
+            const successMessage = document.getElementById('successMessage');
+
+            yesBtn.disabled = true;
+            noBtn.disabled = true;
+
+            // Hide buttons
+            yesBtn.style.opacity = '0';
+            noBtn.style.opacity = '0';
+
+            // Create explosions
+            createHeartExplosion(window.innerWidth / 2, window.innerHeight / 2);
+            createConfetti();
+
+            // Show success message
+            await new Promise(resolve => setTimeout(resolve, 500));
+            successMessage.innerHTML = '<div class="success-message">Knew you\'d say yes 🥹</div>';
+
+            // Send to email
+            sendResponse('yes');
+        }
+
+        // SEND EMAIL
+        async function sendResponse(response) {
+            try {
+                // Using EmailJS or Formspree for email
+                const formData = new FormData();
+                formData.append('email', 'bo7744820@gmail.com');
+                formData.append('subject', 'She Said YES! 🥹💕');
+                formData.append('message', `She pressed YES! This is the moment we were waiting for. 🎉`);
+                formData.append('response', response);
+
+                // Using Formspree endpoint
+                const formspreeId = 'https://formspree.io/f/xjgdkvzy'; // You'll need to set up your own
+                await fetch(`https://formspree.io/f/${formspreeId}`, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                });
+
+                console.log('Email sent successfully!');
+            } catch (error) {
+                console.error('Error sending email:', error);
+            }
+        }
+
+        // BACKGROUND MUSIC
+        function playBackgroundMusic() {
+            // Using a romantic royalty-free music URL
+            const audio = new Audio('https://assets.mixkit.co/active_storage/sfx/2715/2715-preview.mp3');
+            audio.volume = 0.3;
+            audio.loop = true;
+            audio.play().catch(() => {
+                // Auto-play may be blocked, user can click to enable
+                document.addEventListener('click', () => {
+                    audio.play();
+                }, { once: true });
+            });
+             
+        }
+
+        // INIT
+        window.addEventListener('load', () => {
+            typeAnimatedText();
+            startHearts();
+            populateReasons();
+            populateDates();
+            playBackgroundMusic();
+            updateNavButtons();
+        });
+
+        // Mobile responsiveness
+        window.addEventListener('resize', () => {
+            updateNavButtons();
+        });
+    </script>
+</body>
+</html>
